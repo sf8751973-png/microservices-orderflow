@@ -9,14 +9,14 @@ from app.models import Base
 from app.schemas import OrderCreateSchema, OrderReadSchema
 from app.service import OrderService
 from app.dependencies import get_order_service
-from app.rabbitmq import connect_rabbitmq, start_payments_consume
+#from app.rabbitmq import connect_rabbitmq, start_payments_consume
 
 @asynccontextmanager
 async def lifespan (_:FastAPI):
    from app.models import OrderItem, Order
    Base.metadata.create_all(bind=engine)
-   connection = await connect_rabbitmq()
-   await start_payments_consume(connection)
+   #connection = await connect_rabbitmq()
+   #await start_payments_consume(connection)
    try:
       yield
    finally:
@@ -27,7 +27,7 @@ app = FastAPI (lifespan=lifespan)
 
 @app.exception_handler(NotFoundError)
 def nout_found(request,exc):
-   return JSONResponse(status_code=404, connect = {"detail" : "Заказ не найдена"})
+   return JSONResponse(status_code=404, content = {"detail" : "Заказ не найдена"})
 
 @app.post("/orders", response_model=OrderReadSchema)
 def create_order(
